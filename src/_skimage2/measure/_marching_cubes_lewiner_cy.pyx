@@ -435,6 +435,20 @@ cdef class Cell:
         self.v6 = v6 - isovalue
         self.v7 = v7 - isovalue
 
+        # A corner exactly on the isovalue makes the face test depend on the
+        # cube orientation: two adjacent cubes can then choose incompatible
+        # triangulations and leave holes in the mesh. Move exact zeros to the
+        # positive side, as the reference implementation does, so that every
+        # cube classifies the shared corner the same way.
+        if self.v0 == 0.0: self.v0 = FLT_EPSILON
+        if self.v1 == 0.0: self.v1 = FLT_EPSILON
+        if self.v2 == 0.0: self.v2 = FLT_EPSILON
+        if self.v3 == 0.0: self.v3 = FLT_EPSILON
+        if self.v4 == 0.0: self.v4 = FLT_EPSILON
+        if self.v5 == 0.0: self.v5 = FLT_EPSILON
+        if self.v6 == 0.0: self.v6 = FLT_EPSILON
+        if self.v7 == 0.0: self.v7 = FLT_EPSILON
+
         # Calculate index
         cdef int index = 0
         if self.v0 > 0.0:   index += 1

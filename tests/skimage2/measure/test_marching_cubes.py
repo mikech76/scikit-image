@@ -182,3 +182,22 @@ def test_masked_marching_cubes_all_true():
     ver, faces, _, _ = marching_cubes(ellipsoid_scalar, 0, mask=mask)
     assert_allclose(ver_m, ver, rtol=0.00001)
     assert_allclose(faces_m, faces, rtol=0.00001)
+
+
+def test_marching_cubes_corner_on_isovalue():
+    # gh-8116: a corner exactly on the isovalue used to leave holes in the
+    # mesh, because adjacent cubes could pick incompatible triangulations.
+    data = np.array(
+        [[[1, 1, 1], [1, 1, 1], [1, 1, -1]],
+         [[-1, 1, 1], [-1, 0, 1], [1, 1, -1]],
+         [[-1, -1, -1], [1, -1, -1], [1, 1, -1]]],
+        dtype=float,
+    )
+    # pad so that the surface is fully inside the volume
+    data = np.pad(data, 1, constant_values=1.0)
+    faces = marching_cubes(data, level=0)[1]
+
+    # every edge of a closed surface is shared by exactly two triangles
+    edges = faces[:, [0, 1, 1, 2, 2, 0]].reshape(-1, 2)
+    _, counts = np.unique(np.sort(edges, axis=1), axis=0, return_counts=True)
+    assert np.all(counts == 2)
